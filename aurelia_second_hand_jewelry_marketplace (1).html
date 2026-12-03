@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURELIA | Curated Pre-Loved & Vintage Jewelry</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond for luxury headings & Inter for clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Cormorant Garamond', 'serif'],
+                    },
+                    colors: {
+                        alabaster: '#FAF8F5',
+                        cream: '#F3EFEA',
+                        charcoal: '#1E1D1B',
+                        taupe: '#6E6963',
+                        gold: {
+                            DEFAULT: '#B89758',
+                            light: '#D4B982',
+                            dark: '#96783E',
+                            muted: '#EFE9DD'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar hiding for horizontal category bubble row on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Smooth fade-in animation for product cards */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .animate-card {
+            animation: fadeInScale 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-alabaster text-charcoal font-sans antialiased selection:bg-gold-muted selection:text-charcoal min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-30 bg-alabaster/90 backdrop-blur-md border-b border-stone-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <a href="#" onclick="filterCategory('All'); return false;" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-full bg-charcoal text-gold flex items-center justify-center shadow-sm group-hover:bg-gold group-hover:text-white transition-colors duration-300">
+                    <!-- Minimalist Diamond SVG -->
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <path d="M6 3h12l4 6-10 12L2 9l4-6z" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 9h20M12 21L8 9l4-6 4 6-4 12z" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-serif text-2xl sm:text-3xl font-semibold tracking-wide text-charcoal block leading-none">AURELIA</span>
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-taupe block mt-0.5">Pre-Loved Fine Jewelry</span>
+                </div>
+            </a>
+
+            <!-- Search Bar (Desktop) -->
+            <div class="hidden md:flex items-center flex-1 max-w-md mx-6">
+                <div class="relative w-full">
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        oninput="handleSearch(this.value)"
+                        placeholder="Search vintage gold, pearls, silver rings..." 
+                        class="w-full bg-cream/80 border border-stone-200 rounded-full py-2.5 pl-10 pr-4 text-sm text-charcoal placeholder-taupe/70 focus:outline-none focus:border-gold focus:bg-white transition-all"
+                    >
+                    <svg class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Action Button: Sell Your Jewelry -->
+            <div class="flex items-center gap-3">
+                <button 
+                    onclick="openSellModal()" 
+                    class="inline-flex items-center gap-2 bg-charcoal hover:bg-gold text-white text-sm font-medium px-4 sm:px-5 py-2.5 rounded-full shadow-sm hover:shadow transition-all duration-300 active:scale-95 cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>Sell Your Jewelry</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        
+        <!-- Hero & Category Bubble Selector Section -->
+        <section class="text-center mb-10 sm:mb-12">
+            <h1 class="font-serif text-3xl sm:text-5xl font-semibold text-charcoal tracking-tight mb-3">
+                Give Fine Jewelry a Second Story
+            </h1>
+            <p class="text-taupe text-sm sm:text-base max-w-xl mx-auto mb-8">
+                Discover authenticated pre-loved necklaces, bracelets, earrings, and rings from individual collectors—or list your own pieces in seconds.
+            </p>
+
+            <!-- Interactive Category Bubbles on Top -->
+            <div class="flex items-center justify-start sm:justify-center gap-4 sm:gap-7 overflow-x-auto no-scrollbar py-2 px-2" id="category-bubbles">
+                <!-- Populated dynamically via JS for active state management -->
+            </div>
+
+            <!-- Mobile Search Input -->
+            <div class="mt-5 md:hidden max-w-md mx-auto">
+                <div class="relative w-full">
+                    <input 
+                        type="text" 
+                        oninput="handleSearch(this.value)"
+                        placeholder="Search necklaces, bracelets, earrings..." 
+                        class="w-full bg-cream border border-stone-200 rounded-full py-2.5 pl-10 pr-4 text-sm text-charcoal placeholder-taupe/70 focus:outline-none focus:border-gold focus:bg-white transition-all"
+                    >
+                    <svg class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter Status & Sort Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-stone-200/80">
+            <div class="flex items-center gap-2">
+                <h2 id="active-category-title" class="font-serif text-2xl font-semibold text-charcoal">All Jewelry</h2>
+                <span id="item-count-badge" class="text-xs font-medium bg-cream text-taupe px-2.5 py-1 rounded-full border border-stone-200">8 pieces</span>
+            </div>
+
+            <div class="flex items-center gap-2 text-sm">
+                <label for="sort-select" class="text-taupe">Sort by:</label>
+                <select 
+                    id="sort-select" 
+                    onchange="handleSort(this.value)"
+                    class="bg-white border border-stone-200 rounded-full px-3.5 py-1.5 text-charcoal font-medium focus:outline-none focus:border-gold cursor-pointer"
+                >
+                    <option value="newest">Newest Listed</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Product Grid Below Bubbles -->
+        <section id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7">
+            <!-- Jewelry Cards Rendered Here -->
+        </section>
+
+        <!-- Empty State (Shown when search/filter has 0 matches) -->
+        <div id="empty-state" class="hidden text-center py-16 px-4 bg-cream/50 rounded-3xl border border-stone-200/60">
+            <div class="w-14 h-14 rounded-full bg-gold-muted text-gold-dark flex items-center justify-center mx-auto mb-4">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-charcoal mb-1">No matching pieces found</h3>
+            <p class="text-taupe text-sm max-w-md mx-auto mb-6">Try clearing your search filter or be the first to list an item in this category.</p>
+            <button onclick="resetFilters()" class="bg-charcoal text-white text-sm font-medium px-5 py-2.5 rounded-full hover:bg-gold transition-colors cursor-pointer">
+                View All Jewelry
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-cream border-t border-stone-200/80 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-taupe">
+            <div class="flex items-center gap-2">
+                <span class="font-serif text-xl font-semibold text-charcoal">AURELIA</span>
+                <span>•</span>
+                <span>Peer-to-Peer Second-Hand Jewelry Marketplace</span>
+            </div>
+            <p class="text-xs text-taupe/80">Ready for GitHub Pages • Listings saved locally in your browser</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: SELL YOUR JEWELRY FORM                                       -->
+    <!-- ===================================================================== -->
+    <div id="sell-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/60 backdrop-blur-sm transition-opacity">
+        <div class="bg-alabaster border border-stone-200 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative">
+            <!-- Close Button -->
+            <button onclick="closeSellModal()" aria-label="Close modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-cream hover:bg-stone-200 flex items-center justify-center text-charcoal transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <div class="mb-6">
+                <span class="text-xs uppercase tracking-widest text-gold-dark font-semibold">Seller Studio</span>
+                <h2 class="font-serif text-3xl font-semibold text-charcoal mt-1">List Your Pre-Loved Piece</h2>
+                <p class="text-sm text-taupe mt-1">Add photos, set your price, and publish directly to the marketplace.</p>
+            </div>
+
+            <form id="sell-form" onsubmit="handleSellSubmit(event)" class="space-y-4">
+                <!-- Title -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">Jewelry Title *</label>
+                    <input type="text" id="item-title" required placeholder="e.g., 14k Gold Herringbone Chain Necklace" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-charcoal focus:outline-none focus:border-gold">
+                </div>
+
+                <!-- Category & Condition Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">Category *</label>
+                        <select id="item-category" required class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-charcoal focus:outline-none focus:border-gold">
+                            <option value="Necklaces">Necklaces</option>
+                            <option value="Bracelets">Bracelets</option>
+                            <option value="Earrings">Earrings</option>
+                            <option value="Rings">Rings</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">Condition *</label>
+                        <select id="item-condition" required class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-charcoal focus:outline-none focus:border-gold">
+                            <option value="Like New">Like New</option>
+                            <option value="Gently Used">Gently Used</option>
+                            <option value="Vintage">Vintage</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Price & Seller Name Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">Price (USD) *</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-taupe text-sm">$</span>
+                            <input type="number" id="item-price" required min="1" step="0.01" placeholder="145.00" class="w-full bg-white border border-stone-200 rounded-xl pl-8 pr-4 py-2.5 text-sm text-charcoal focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">Your Name / Handle *</label>
+                        <input type="text" id="item-seller" required placeholder="e.g., Claire M." class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-charcoal focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+
+                <!-- Image Upload OR URL -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">Photo (Upload File or Paste URL)</label>
+                    <div class="flex flex-col gap-2.5">
+                        <label class="flex items-center justify-center gap-2 border border-dashed border-stone-300 hover:border-gold bg-white rounded-xl py-3 px-4 cursor-pointer transition-colors">
+                            <svg class="w-5 h-5 text-gold-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span class="text-sm text-charcoal font-medium" id="file-label-text">Choose photo from device</span>
+                            <input type="file" id="item-file" accept="image/*" onchange="previewUploadedFile(event)" class="hidden">
+                        </label>
+                        <input type="url" id="item-image-url" oninput="previewImageUrl(this.value)" placeholder="Or paste an image URL (https://...)" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2 text-xs text-charcoal focus:outline-none focus:border-gold">
+                    </div>
+
+                    <!-- Live Image Preview Box -->
+                    <div id="image-preview-wrapper" class="mt-3 hidden">
+                        <p class="text-[11px] text-taupe mb-1">Listing Preview:</p>
+                        <div class="w-full h-40 rounded-2xl overflow-hidden border border-stone-200 bg-cream">
+                            <img id="image-preview" src="" alt="Preview" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">Details & Material Notes</label>
+                    <textarea id="item-description" rows="2" placeholder="Mention karat/purity, length, clasp condition, or original box..." class="w-full bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-charcoal focus:outline-none focus:border-gold"></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeSellModal()" class="px-5 py-2.5 rounded-full text-sm font-medium text-taupe hover:text-charcoal transition-colors cursor-pointer">Cancel</button>
+                    <button type="submit" class="bg-charcoal hover:bg-gold text-white text-sm font-medium px-6 py-2.5 rounded-full shadow-sm transition-all cursor-pointer">
+                        Publish Listing
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: ITEM DETAILS & BUY / INQUIRE MODAL                           -->
+    <!-- ===================================================================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/60 backdrop-blur-sm">
+        <div class="bg-alabaster border border-stone-200 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
+            <!-- Close Button -->
+            <button onclick="closeDetailModal()" aria-label="Close modal" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center text-charcoal transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <div id="detail-modal-content" class="grid grid-cols-1 md:grid-cols-2">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. Category Definitions with Clean Minimalist SVG Icons for the Top Bubbles
+        const CATEGORIES = [
+            {
+                id: 'All',
+                label: 'All Jewelry',
+                icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M12 2L14.5 8.5L21 11L14.5 13.5L12 20L9.5 13.5L3 11L9.5 8.5L12 2Z" stroke-linecap="round" stroke-linejoin="round"/>
+                       </svg>`
+            },
+            {
+                id: 'Necklaces',
+                label: 'Necklaces',
+                icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M6 4C6 10.5 8.8 15 12 15C15.2 15 18 10.5 18 4" stroke-linecap="round"/>
+                        <path d="M12 15L14 18L12 21L10 18L12 15Z" stroke-linejoin="round"/>
+                       </svg>`
+            },
+            {
+                id: 'Bracelets',
+                label: 'Bracelets',
+                icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <ellipse cx="12" cy="12" rx="8" ry="5.5" transform="rotate(-18 12 12)"/>
+                        <circle cx="15.5" cy="7.5" r="1.3" fill="currentColor"/>
+                       </svg>`
+            },
+            {
+                id: 'Earrings',
+                label: 'Earrings',
+                icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M8 6V9M16 6V9" stroke-linecap="round"/>
+                        <circle cx="8" cy="13.5" r="4"/>
+                        <circle cx="16" cy="13.5" r="4"/>
+                       </svg>`
+            },
+            {
+                id: 'Rings',
+                label: 'Rings',
+                icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <circle cx="12" cy="14" r="6"/>
+                        <path d="M9.5 6L12 8.5L14.5 6L13 4H11L9.5 6Z" stroke-linejoin="round"/>
+                       </svg>`
+            }
+        ];
+
+        // 2. Curated Pre-Populated Second-Hand Jewelry Data (Reliable Unsplash Photography)
+        const DEFAULT_JEWELRY = [
+            {
+                id: 'item-1',
+                title: '14k Solid Gold Medallion Pendant Necklace',
+                category: 'Necklaces',
+                price: 245,
+                condition: 'Like New',
+                seller: 'Elena R.',
+                image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=800&q=80',
+                description: 'Delicate 18-inch 14k yellow gold cable chain with an engraved sunburst coin pendant. Worn twice, includes velvet travel pouch.'
+            },
+            {
+                id: 'item-2',
+                title: 'Vintage Freshwater Pearl Drop Earrings',
+                category: 'Earrings',
+                price: 98,
+                condition: 'Vintage',
+                seller: 'Clara V.',
+                image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=800&q=80',
+                description: '1990s estate baroque freshwater pearls suspended from 14k gold-fill leverback hooks. Warm natural luster with zero blemishes.'
+            },
+            {
+                id: 'item-3',
+                title: 'Minimalist 18k Gold Vermeil Tennis Bracelet',
+                category: 'Bracelets',
+                price: 165,
+                condition: 'Like New',
+                seller: 'Sophie L.',
+                image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=800&q=80',
+                description: '7-inch bezel-set cubic zirconia tennis bracelet crafted in thick 18k gold over sterling silver. Secure double-latch box clasp.'
+            },
+            {
+                id: 'item-4',
+                title: 'Heirloom Oval Sapphire & Diamond Halo Ring',
+                category: 'Rings',
+                price: 420,
+                condition: 'Vintage',
+                seller: 'Margaret H.',
+                image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=80',
+                description: 'Size 6.5. Deep royal blue natural sapphire surrounded by a delicate halo of vintage single-cut diamonds set in 14k white gold.'
+            },
+            {
+                id: 'item-5',
+                title: 'Layered Herringbone & Curb Chain Duo',
+                category: 'Necklaces',
+                price: 115,
+                condition: 'Gently Used',
+                seller: 'Maya K.',
+                image: 'https://images.unsplash.com/photo-1601121141799-c70a1872276f?auto=format&fit=crop&w=800&q=80',
+                description: 'Two versatile Italian sterling silver chains plated in 14k gold. Can be worn layered together or separately. No kinks.'
+            },
+            {
+                id: 'item-6',
+                title: 'Sculpted Thick Gold Croissant Dome Hoops',
+                category: 'Earrings',
+                price: 78,
+                condition: 'Like New',
+                seller: 'Nadia T.',
+                image: 'https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=800&q=80',
+                description: 'Lightweight hollow-core 14k gold-plated braided dome hoops. Comfortable all-day wear with sturdy click-top posts.'
+            },
+            {
+                id: 'item-7',
+                title: 'Hammered Sterling Silver Cuff Bangle',
+                category: 'Bracelets',
+                price: 85,
+                condition: 'Gently Used',
+                seller: 'Hannah B.',
+                image: 'https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&w=800&q=80',
+                description: 'Hand-forged .925 sterling silver open cuff with a subtle organic hammered texture. Slightly adjustable to fit most wrists.'
+            },
+            {
+                id: 'item-8',
+                title: 'Twisted Rope 14k Gold Stacking Band Set',
+                category: 'Rings',
+                price: 150,
+                condition: 'Like New',
+                seller: 'Olivia P.',
+                image: 'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=800&q=80',
+                description: 'Size 7. Set of two delicate 14k solid gold rope bands that stack effortlessly alongside engagement rings or solo.'
+            }
+        ];
+
+        // 3. Application State (Persisted in localStorage for GitHub Pages static hosting)
+        let jewelryItems = [];
+        let activeCategory = 'All';
+        let searchQuery = '';
+        let sortBy = 'newest';
+        let uploadedImageDataUrl = '';
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadItemsFromStorage();
+            renderCategoryBubbles();
+            renderProducts();
+        });
+
+        // Load or Seed Initial Data
+        function loadItemsFromStorage() {
+            try {
+                const saved = localStorage.getItem('aurelia_jewelry_items_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    jewelryItems = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_JEWELRY];
+                } else {
+                    jewelryItems = [...DEFAULT_JEWELRY];
+                    saveItemsToStorage();
+                }
+            } catch (e) {
+                jewelryItems = [...DEFAULT_JEWELRY];
+            }
+        }
+
+        function saveItemsToStorage() {
+            try {
+                localStorage.setItem('aurelia_jewelry_items_v1', JSON.stringify(jewelryItems));
+            } catch (e) {
+                console.warn('Could not persist to localStorage:', e);
+            }
+        }
+
+        // 4. Render Top Interactive Category Bubbles
+        function renderCategoryBubbles() {
+            const container = document.getElementById('category-bubbles');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat.id;
+                const count = cat.id === 'All' 
+                    ? jewelryItems.length 
+                    : jewelryItems.filter(item => item.category === cat.id).length;
+
+                return `
+                    <button 
+                        onclick="filterCategory('${cat.id}')"
+                        class="group flex flex-col items-center gap-2.5 min-w-[82px] cursor-pointer focus:outline-none"
+                    >
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-300 shadow-sm
+                            ${isActive 
+                                ? 'bg-charcoal text-gold-light ring-4 ring-gold/30 scale-105 shadow-md' 
+                                : 'bg-white text-charcoal border border-stone-200/90 group-hover:border-gold group-hover:bg-cream group-hover:-translate-y-1'
+                            }"
+                        >
+                            ${cat.icon}
+                        </div>
+                        <div class="text-center">
+                            <span class="block text-xs sm:text-sm font-medium transition-colors ${isActive ? 'text-charcoal font-semibold' : 'text-taupe group-hover:text-charcoal'}">
+                                ${cat.label}
+                            </span>
+                            <span class="text-[11px] text-taupe/70">${count}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // 5. Filter, Search, and Sort Handlers
+        function filterCategory(category) {
+            activeCategory = category;
+            document.getElementById('active-category-title').textContent = 
+                category === 'All' ? 'All Pre-Loved Jewelry' : `Pre-Loved ${category}`;
+            renderCategoryBubbles();
+            renderProducts();
+        }
+
+        function handleSearch(query) {
+            searchQuery = query.trim().toLowerCase();
+            renderProducts();
+        }
+
+        function handleSort(value) {
+            sortBy = value;
+            renderProducts();
+        }
+
+        function resetFilters() {
+            activeCategory = 'All';
+            searchQuery = '';
+            const searchInputs = document.querySelectorAll('input[type="text"]');
+            searchInputs.forEach(input => {
+                if (input.placeholder.toLowerCase().includes('search')) input.value = '';
+            });
+            document.getElementById('active-category-title').textContent = 'All Pre-Loved Jewelry';
+            renderCategoryBubbles();
+            renderProducts();
+        }
+
+        // 6. Render Product Grid Below Bubbles
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countBadge = document.getElementById('item-count-badge');
+
+            // Filter by category & search query
+            let filtered = jewelryItems.filter(item => {
+                const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
+                const matchesSearch = !searchQuery || 
+                    item.title.toLowerCase().includes(searchQuery) ||
+                    item.category.toLowerCase().includes(searchQuery) ||
+                    item.condition.toLowerCase().includes(searchQuery) ||
+                    (item.description && item.description.toLowerCase().includes(searchQuery));
+                return matchesCategory && matchesSearch;
+            });
+
+            // Sort items
+            if (sortBy === 'price-low') {
+                filtered.sort((a, b) => Number(a.price) - Number(b.price));
+            } else if (sortBy === 'price-high') {
+                filtered.sort((a, b) => Number(b.price) - Number(a.price));
+            }
+
+            // Update count pill
+            countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'piece' : 'pieces'}`;
+
+            // Toggle empty state
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            // Render cards
+            grid.innerHTML = filtered.map((item, idx) => {
+                const badgeStyle = getConditionBadgeStyle(item.condition);
+                const formattedPrice = Number(item.price).toLocaleString('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    maximumFractionDigits: 0
+                });
+
+                return `
+                    <article 
+                        style="animation-delay: ${Math.min(idx * 45, 300)}ms"
+                        class="animate-card group bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:border-gold/50 transition-all duration-300 flex flex-col justify-between"
+                    >
+                        <div>
+                            <!-- Product Image Wrapper -->
+                            <div onclick="openDetailModal('${item.id}')" class="relative aspect-[4/4] bg-cream overflow-hidden cursor-pointer">
+                                <img 
+                                    src="${item.image}" 
+                                    alt="${escapeHtml(item.title)}" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/600x600/F3EFEA/6E6963?text=Fine+Jewelry';"
+                                    class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+                                >
+                                <!-- Top Left Condition Badge -->
+                                <span class="absolute top-3.5 left-3.5 text-[11px] font-medium px-3 py-1 rounded-full backdrop-blur-md shadow-xs ${badgeStyle}">
+                                    ${escapeHtml(item.condition)}
+                                </span>
+                                <!-- Top Right Category Pill -->
+                                <span class="absolute top-3.5 right-3.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/85 text-charcoal backdrop-blur-md">
+                                    ${escapeHtml(item.category)}
+                                </span>
+                            </div>
+
+                            <!-- Card Text Body -->
+                            <div class="p-5 pb-3">
+                                <div class="flex items-start justify-between gap-2 mb-1.5">
+                                    <h3 
+                                        onclick="openDetailModal('${item.id}')"
+                                        class="font-serif text-xl font-semibold text-charcoal leading-snug group-hover:text-gold-dark transition-colors cursor-pointer line-clamp-2"
+                                    >
+                                        ${escapeHtml(item.title)}
+                                    </h3>
+                                </div>
+                                <p class="text-xs text-taupe">Listed by <span class="font-medium text-charcoal">${escapeHtml(item.seller)}</span></p>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer: Price & Action Button -->
+                        <div class="px-5 pb-5 pt-2 flex items-center justify-between gap-3 border-t border-stone-100 mt-2">
+                            <div>
+                                <span class="text-[10px] uppercase tracking-wider text-taupe block">Price</span>
+                                <span class="text-lg font-semibold text-charcoal">${formattedPrice}</span>
+                            </div>
+                            <button 
+                                onclick="openDetailModal('${item.id}')"
+                                class="bg-cream hover:bg-charcoal text-charcoal hover:text-white text-xs font-medium px-4 py-2.5 rounded-full border border-stone-200 hover:border-charcoal transition-all duration-200 cursor-pointer"
+                            >
+                                Buy / Details
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function getConditionBadgeStyle(condition) {
+            switch (condition) {
+                case 'Like New':
+                    return 'bg-emerald-950/80 text-emerald-50';
+                case 'Vintage':
+                    return 'bg-amber-950/80 text-amber-100';
+                default:
+                    return 'bg-stone-900/75 text-stone-100';
+            }
+        }
+
+        // 7. Sell Modal Controls & Image Preview Logic
+        function openSellModal() {
+            const modal = document.getElementById('sell-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSellModal() {
+            const modal = document.getElementById('sell-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            document.getElementById('sell-form').reset();
+            document.getElementById('image-preview-wrapper').classList.add('hidden');
+            document.getElementById('file-label-text').textContent = 'Choose photo from device';
+            uploadedImageDataUrl = '';
+        }
+
+        function previewUploadedFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('file-label-text').textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImageDataUrl = e.target.result;
+                showPreviewImage(uploadedImageDataUrl);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewImageUrl(url) {
+            if (url && url.trim().startsWith('http')) {
+                uploadedImageDataUrl = '';
+                showPreviewImage(url.trim());
+            }
+        }
+
+        function showPreviewImage(src) {
+            const wrapper = document.getElementById('image-preview-wrapper');
+            const img = document.getElementById('image-preview');
+            img.src = src;
+            wrapper.classList.remove('hidden');
+        }
+
+        function handleSellSubmit(event) {
+            event.preventDefault();
+
+            const title = document.getElementById('item-title').value.trim();
+            const category = document.getElementById('item-category').value;
+            const condition = document.getElementById('item-condition').value;
+            const price = parseFloat(document.getElementById('item-price').value);
+            const seller = document.getElementById('item-seller').value.trim();
+            const urlInput = document.getElementById('item-image-url').value.trim();
+            const description = document.getElementById('item-description').value.trim() || 
+                `Authenticated pre-loved ${category.toLowerCase()} in ${condition.toLowerCase()} condition.`;
+
+            // Fallback curated image by category if seller didn't upload or provide URL
+            const categoryFallbacks = {
+                'Necklaces': 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=800&q=80',
+                'Bracelets': 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=800&q=80',
+                'Earrings': 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=800&q=80',
+                'Rings': 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=80'
+            };
+
+            const finalImage = uploadedImageDataUrl || (urlInput.startsWith('http') ? urlInput : categoryFallbacks[category]);
+
+            const newItem = {
+                id: 'item-' + Date.now(),
+                title,
+                category,
+                price,
+                condition,
+                seller,
+                image: finalImage,
+                description
+            };
+
+            // Add to top of list
+            jewelryItems.unshift(newItem);
+            saveItemsToStorage();
+
+            // Reset to show all or the newly added category
+            activeCategory = 'All';
+            document.getElementById('active-category-title').textContent = 'All Pre-Loved Jewelry';
+            renderCategoryBubbles();
+            renderProducts();
+            closeSellModal();
+            showToast(`"${title}" is now live in the marketplace!`);
+        }
+
+        // 8. Item Detail & Checkout / Inquiry Modal
+        function openDetailModal(itemId) {
+            const item = jewelryItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            const formattedPrice = Number(item.price).toLocaleString('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                maximumFractionDigits: 0
+            });
+
+            const content = document.getElementById('detail-modal-content');
+            content.innerHTML = `
+                <!-- Left Column: Full Image -->
+                <div class="bg-cream aspect-square md:aspect-auto md:h-full overflow-hidden">
+                    <img 
+                        src="${item.image}" 
+                        alt="${escapeHtml(item.title)}" 
+                        onerror="this.onerror=null;this.src='https://placehold.co/600x600/F3EFEA/6E6963?text=Fine+Jewelry';"
+                        class="w-full h-full object-cover"
+                    >
+                </div>
+
+                <!-- Right Column: Details & Instant Purchase / Message -->
+                <div class="p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-xs font-medium px-3 py-1 rounded-full bg-gold-muted text-gold-dark">
+                                ${escapeHtml(item.category)}
+                            </span>
+                            <span class="text-xs font-medium px-3 py-1 rounded-full bg-cream text-charcoal border border-stone-200">
+                                ${escapeHtml(item.condition)}
+                            </span>
+                        </div>
+
+                        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal leading-tight mb-2">
+                            ${escapeHtml(item.title)}
+                        </h2>
+
+                        <div class="text-2xl font-semibold text-charcoal mb-4">${formattedPrice}</div>
+
+                        <p class="text-sm text-taupe leading-relaxed mb-5">
+                            ${escapeHtml(item.description)}
+                        </p>
+
+                        <div class="bg-cream/80 rounded-2xl p-3.5 border border-stone-200/70 mb-6 flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] uppercase tracking-wider text-taupe block">Verified Seller</span>
+                                <span class="text-sm font-semibold text-charcoal">${escapeHtml(item.seller)}</span>
+                            </div>
+                            <span class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full font-medium">
+                                ✓ Buyer Protection
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Purchase / Offer Actions -->
+                    <div class="space-y-2.5">
+                        <button 
+                            onclick="completePurchase('${item.id}')" 
+                            class="w-full bg-charcoal hover:bg-gold text-white text-sm font-medium py-3 px-5 rounded-full shadow-sm transition-all cursor-pointer"
+                        >
+                            Buy Now • ${formattedPrice}
+                        </button>
+                        <button 
+                            onclick="sendSellerInquiry('${escapeHtml(item.seller)}', '${escapeHtml(item.title)}')" 
+                            class="w-full bg-white hover:bg-cream text-charcoal text-sm font-medium py-2.5 px-5 rounded-full border border-stone-200 transition-colors cursor-pointer"
+                        >
+                            Message Seller
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function completePurchase(itemId) {
+            const item = jewelryItems.find(i => i.id === itemId);
+            if (!item) return;
+            closeDetailModal();
+            showToast(`Order reserved for "${item.title}"! Seller ${item.seller} has been notified.`);
+        }
+
+        function sendSellerInquiry(seller, title) {
+            closeDetailModal();
+            showToast(`Inquiry sent to ${seller} regarding "${title}".`);
+        }
+
+        // 9. Custom Toast Notification System (No alert())
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-charcoal text-white text-sm px-5 py-3.5 rounded-2xl shadow-xl border border-stone-700 flex items-center gap-3 max-w-sm animate-card';
+            toast.innerHTML = `
+                <span class="w-2.5 h-2.5 rounded-full bg-gold shrink-0"></span>
+                <span>${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // Utility: Prevent XSS in user-submitted listings
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Close modals on Escape key or backdrop click
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSellModal();
+                closeDetailModal();
+            }
+        });
+        document.getElementById('sell-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'sell-modal') closeSellModal();
+        });
+        document.getElementById('detail-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'detail-modal') closeDetailModal();
+        });
+    </script>
+</body>
+</html>
